@@ -1,0 +1,6 @@
+# Archivos sensibles
+.env
+
+# Byte-compiled Python
+__pycache__/
+*.pyc
