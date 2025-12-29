@@ -2,66 +2,95 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>IA Investigadora</title>
+    <title>Scraper IA Extremo</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .table-dark { --bs-table-bg: #1e293b; --bs-table-striped-bg: #334155; }
+        .btn-primary { background-color: #3b82f6; border: none; }
+        .btn-primary:hover { background-color: #2563eb; }
+        .card { background-color: #1e293b; border: 1px solid #334155; }
+        .text-accent { color: #38bdf8; }
+        .marker-highlight { background-color: #fcd34d; color: #000; padding: 2px 4px; border-radius: 2px; font-weight: bold;}
+    </style>
 </head>
-<body class="bg-dark text-light">
+<body>
 
-    <div class="container py-5">
-        <div class="text-center mb-5">
-            <h1>🧠 Agente de Investigación Web</h1>
-            <p class="text-muted">Ingresa un tema, buscaré en internet, leeré las webs y te daré un resumen.</p>
-        </div>
-
-        <!-- BUSCADOR -->
-        <div class="row justify-content-center mb-5">
-            <div class="col-md-8">
-                <form action="/investigar" method="post" class="input-group input-group-lg">
-                    <input type="text" name="tema" class="form-control" placeholder="Ej: Avances médicos en cáncer 2025" required>
-                    <button class="btn btn-primary" type="submit">🕵️ Investigar Tema</button>
+    <div class="container-fluid py-5">
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-8 text-center">
+                <h1 class="display-5 fw-bold text-accent">🚀 Scraper IA Extremo</h1>
+                <p class="text-secondary">Ingresa un término y extraeré una base de datos estructurada de múltiples fuentes.</p>
+                
+                <form action="/investigar" method="post" class="d-flex gap-2 mt-4">
+                    <input type="text" name="tema" class="form-control form-control-lg bg-dark text-light border-secondary" 
+                           placeholder="Ej: Laptops Gaming RTX 4060 precios" required value="{{ tema_buscado }}">
+                    <button class="btn btn-primary btn-lg px-4" type="submit">⚡ EXTRAER</button>
                 </form>
-                {% if tema_buscado %}
-                    <p class="mt-2 text-center text-success">Resultados para: <strong>{{ tema_buscado }}</strong></p>
-                {% endif %}
+
+                <!-- BOTONES DE EJEMPLO -->
+                <div class="mt-3">
+                    <span class="text-muted small me-2">Prueba rápida:</span>
+                    <form action="/investigar" method="post" class="d-inline">
+                        <input type="hidden" name="tema" value="Resultados fútbol ayer">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill me-1">⚽ Resultados Fútbol</button>
+                    </form>
+                    <form action="/investigar" method="post" class="d-inline">
+                        <input type="hidden" name="tema" value="Precios iPhone 15 España">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill me-1">📱 Precios iPhone</button>
+                    </form>
+                    <form action="/investigar" method="post" class="d-inline">
+                        <input type="hidden" name="tema" value="Noticias inteligencia artificial hoy">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill">🤖 Noticias IA</button>
+                    </form>
+                </div>
             </div>
         </div>
 
-        <!-- RESULTADOS -->
         {% if resultados %}
-            <div class="alert alert-info text-center">
-                Se encontraron y procesaron <strong>{{ resultados|length }}</strong> fuentes de información.
-            </div>
-        {% elif tema_buscado %}
-            <div class="alert alert-warning text-center">
-                El buscador no devolvió resultados para "{{ tema_buscado }}".
-            </div>
-        {% endif %}
-        <div class="row">
-            {% for item in resultados %}
-            <div class="col-md-6 mb-4">
-                <div class="card h-100 bg-secondary text-white border-0 shadow">
-                    <div class="card-body">
-                        <h5 class="card-title text-warning">{{ item.fuente }}</h5>
-                        <p class="card-text small border-bottom pb-2">{{ item.conclusion }}</p>
-                        
-                        <h6 class="mt-3">📌 Datos Clave Extraídos:</h6>
-                        <ul>
-                            {% for punto in item.puntos %}
-                                <li>{{ punto }}</li>
-                            {% endfor %}
-                        </ul>
+            <div class="row px-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="text-light">Resultados: <span class="text-accent">{{ total_items }} items encontrados</span></h4>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">🖨️ Imprimir / PDF</button>
                     </div>
-                    <div class="card-footer bg-transparent border-top border-light">
-                        <a href="{{ item.url }}" target="_blank" class="btn btn-sm btn-light w-100">Ver Fuente Original</a>
+
+                    <div class="table-responsive shadow-lg rounded">
+                        <table class="table table-dark table-striped table-hover align-middle mb-0">
+                            <thead class="text-uppercase small text-secondary">
+                                <tr>
+                                    <th style="width: 20%">Item / Entidad</th>
+                                    <th style="width: 30%">Detalle</th>
+                                    <th style="width: 15%">Valor / Dato</th>
+                                    <th style="width: 25%">Contexto Original</th>
+                                    <th style="width: 10%">Fuente</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in resultados %}
+                                <tr>
+                                    <td class="fw-bold text-white">{{ item.item }}</td>
+                                    <td class="small">{{ item.detalle }}</td>
+                                    <td><span class="marker-highlight">{{ item.valor }}</span></td>
+                                    <td class="small text-muted fst-italic">"{{ item.contexto[:100] }}..."</td>
+                                    <td>
+                                        <a href="{{ item.fuente_url }}" target="_blank" class="btn btn-xs btn-outline-info" 
+                                           title="{{ item.fuente_nombre }}">Link 🔗</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
-            {% else %}
-            <div class="col-12 text-center text-muted">
-                No hay investigaciones recientes.
+        {% elif tema_buscado %}
+            <div class="text-center py-5">
+                <h3 class="text-muted">❌ No se encontraron datos estructurados.</h3>
+                <p>Intenta ser más específico o prueba otro término.</p>
             </div>
-            {% endfor %}
-        </div>
+        {% endif %}
     </div>
+
 </body>
 </html>
